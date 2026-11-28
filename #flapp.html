@@ -1,0 +1,44 @@
+#include <Servo.h>
+
+Servo leftWing;
+Servo rightWing;
+
+#define potPin A5     
+#define joyYPin A1 
+#define joyXPin A2   
+
+float flapPhase = 0.0;     
+int flapAmplitude = 35;
+
+void setup() {
+  leftWing.attach(9);
+  rightWing.attach(10);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int potVal = analogRead(potPin);
+  float flapSpeed = map(potVal, 0, 1023, 2, 25) / 100.0;
+
+  int joyY = analogRead(joyYPin);
+  int joyX = analogRead(joyXPin);
+  int pitchOffset = map(joyY, 0, 1023, -35, 35);
+  int rollOffset  = map(joyX, 0, 1023, -25, 25);
+
+  flapPhase += flapSpeed;
+  if (flapPhase > 6.28318) {
+    flapPhase -= 6.28318;
+  }
+  int flapStroke = sin(flapPhase) * flapAmplitude;
+
+  int leftAngle  = 90 + pitchOffset + rollOffset + flapStroke;
+  int rightAngle = 90 - pitchOffset + rollOffset - flapStroke;
+
+  leftAngle  = constrain(leftAngle, 0, 180);
+  rightAngle = constrain(rightAngle, 0, 180);
+
+  leftWing.write(leftAngle);
+  rightWing.write(rightAngle);
+
+  delay(20);
+}
